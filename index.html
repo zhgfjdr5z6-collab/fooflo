@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#172d3a" />
+  <meta name="description" content="Интерактивный тренажёр по началу и прикреплению мышц верхней конечности по таблице 22 Сапина." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Анатомия" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#132b3a" />
+<title>Анатомия — мышцы верхней конечности</title>
+<style>
+  :root {
+    --ink: #172d3a;
+    --muted: #6b7d87;
+    --paper: #f3f5f2;
+    --card: #ffffff;
+    --line: #dce5e2;
+    --teal: #187c78;
+    --teal-dark: #10615e;
+    --teal-soft: #e6f4f1;
+    --gold: #d8a85c;
+    --correct: #19734e;
+    --correct-bg: #e8f5ed;
+    --wrong: #b34242;
+    --wrong-bg: #fff0ed;
+    --shadow: 0 18px 48px rgba(24, 48, 60, .09);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 8% 6%, rgba(216,168,92,.13), transparent 24rem),
+      radial-gradient(circle at 95% 90%, rgba(24,124,120,.10), transparent 27rem),
+      var(--paper);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  button, select { font: inherit; }
+  .app { width: min(980px, calc(100% - 34px)); margin: 0 auto; padding: calc(34px + env(safe-area-inset-top)) 0 calc(56px + env(safe-area-inset-bottom)); }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 25px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+    color: #fff; background: var(--ink); font-family: Georgia, serif; font-size: 22px; font-weight: 700;
+    box-shadow: 0 7px 18px rgba(19,43,58,.2);
+  }
+  .brand-name { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+  .edition { color: var(--muted); font-size: 12px; letter-spacing: .05em; text-align: right; }
+  .hero { margin-bottom: 24px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--teal-dark); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .eyebrow::before { content: ""; display: block; height: 2px; width: 22px; background: var(--gold); }
+  h1 { margin: 10px 0 8px; max-width: 760px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; }
+  .intro { color: var(--muted); margin: 0; line-height: 1.65; max-width: 690px; font-size: 15px; }
+  .panel { background: var(--card); border: 1px solid rgba(210,222,218,.9); border-radius: 22px; box-shadow: var(--shadow); }
+  .setup { padding: clamp(22px, 4vw, 34px); }
+  .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+  .section-head h2 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 24px; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .count-pill { white-space: nowrap; border-radius: 99px; padding: 8px 12px; background: var(--teal-soft); color: var(--teal-dark); font-size: 12px; font-weight: 800; }
+  .fields { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  .field label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: #536873; }
+  select {
+    width: 100%; padding: 14px 42px 14px 14px; border-radius: 12px; border: 1px solid var(--line);
+    color: var(--ink); background: #fbfcfa; outline: none; cursor: pointer; min-height: 50px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23536873' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 15px center;
+  }
+  select:focus-visible, button:focus-visible { outline: 3px solid rgba(24,124,120,.25); outline-offset: 2px; }
+  .mode-note { margin: 17px 0 22px; padding: 13px 15px; border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; background: #faf8f1; color: #63737a; font-size: 12px; line-height: 1.55; }
+  .personal-stats { margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfcfa; }
+  .personal-stats-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .personal-stats-head h3 { margin: 0; font-size: 13px; letter-spacing: .04em; }
+  .personal-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .personal-stat { padding: 11px; border-radius: 10px; background: #f0f5f2; }
+  .personal-stat strong { display: block; font-size: 21px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .personal-stat span { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+  .personal-stats-note { margin: 11px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .primary, .secondary, .quiet {
+    border: 0; border-radius: 12px; padding: 14px 20px; cursor: pointer; font-weight: 800; transition: transform .15s, background .15s, box-shadow .15s;
+  }
+  .primary { color: white; background: var(--teal); box-shadow: 0 8px 18px rgba(24,124,120,.18); }
+  .primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .secondary { color: var(--teal-dark); background: var(--teal-soft); }
+  .secondary:hover { background: #d8eeea; }
+  .quiet { color: var(--muted); background: transparent; padding-left: 10px; padding-right: 10px; }
+  .quiet:hover { color: var(--ink); background: #f2f6f4; }
+  .button-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+  .quiz { padding: clamp(20px, 4vw, 34px); }
+  .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 15px; }
+  .round-label { display: inline-flex; align-items: center; gap: 8px; color: var(--teal-dark); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .13em; }
+  .round-label::before { content: ""; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; }
+  .progress-text { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .progress-track { width: 100%; height: 6px; border-radius: 99px; background: #eaf0ed; overflow: hidden; margin-bottom: 28px; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), #6eaaa1); border-radius: inherit; transition: width .25s ease; }
+  .stats { display: flex; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; }
+  .stat { background: #f5f8f6; border: 1px solid #e8eeeb; border-radius: 10px; padding: 8px 11px; color: var(--muted); font-size: 12px; }
+  .stat strong { color: var(--ink); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .muscle-kicker { color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+  .muscle-title { margin: 0 0 7px; font-family: Georgia, serif; font-size: clamp(25px, 4vw, 34px); line-height: 1.15; }
+  .muscle-group { color: var(--teal-dark); font-size: 12px; font-weight: 700; margin-bottom: 25px; }
+  .question-box { background: #f5f8f6; border: 1px solid #e8efeb; border-radius: 15px; padding: 18px 19px; margin-bottom: 17px; }
+  .question-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 900; margin-bottom: 6px; }
+  .question-text { font-family: Georgia, serif; font-size: 23px; font-weight: 700; }
+  .hint { margin-top: 7px; color: #819098; font-size: 12px; }
+  .options { display: grid; gap: 10px; }
+  .option {
+    position: relative; display: flex; align-items: flex-start; gap: 13px; width: 100%; text-align: left;
+    min-height: 54px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: white; cursor: pointer;
+    line-height: 1.5; font-size: 14px; transition: border .15s, background .15s, transform .15s;
+  }
+  .option:hover:not(:disabled) { border-color: #82b7ae; background: #fbfefd; transform: translateY(-1px); }
+  .option:disabled { cursor: default; opacity: 1; }
+  .option-letter { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: #edf2ef; color: #647780; font-size: 11px; font-weight: 900; }
+  .option.correct { border-color: #8bc6a2; background: var(--correct-bg); }
+  .option.correct .option-letter { color: white; background: var(--correct); }
+  .option.incorrect { border-color: #e2a19a; background: var(--wrong-bg); }
+  .option.incorrect .option-letter { color: white; background: var(--wrong); }
+  .feedback { margin-top: 17px; border-radius: 13px; padding: 15px 17px; font-size: 13px; line-height: 1.55; }
+  .feedback.good { color: #176342; background: var(--correct-bg); border: 1px solid #cbe8d5; }
+  .feedback.bad { color: #923a35; background: var(--wrong-bg); border: 1px solid #f1d1ca; }
+  .feedback strong { display: block; font-size: 14px; margin-bottom: 3px; }
+  .quiz-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  .summary { padding: clamp(22px, 4vw, 36px); }
+  .summary-mark { width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; background: var(--teal-soft); color: var(--teal-dark); font-size: 27px; margin-bottom: 17px; }
+  .summary h2 { margin: 0 0 7px; font-family: Georgia, serif; font-size: 30px; }
+  .summary-sub { color: var(--muted); line-height: 1.6; margin: 0 0 20px; }
+  .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0; }
+  .result-card { border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: #fbfcfa; }
+  .result-number { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .result-caption { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .mistakes-title { font-size: 13px; font-weight: 900; margin: 25px 0 10px; }
+  .mistake-list { display: grid; gap: 9px; margin-bottom: 22px; }
+  .mistake { border: 1px solid #f0ddd7; background: #fffaf8; border-radius: 11px; padding: 12px 14px; font-size: 12px; line-height: 1.5; }
+  .mistake strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 3px; }
+  .mistake span { color: var(--muted); }
+  .source-note { color: #87949a; font-size: 11px; text-align: center; margin: 20px auto 0; line-height: 1.5; }
+  @media (max-width: 650px) {
+    .app { width: min(100% - 22px, 620px); padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+    .fields { grid-template-columns: 1fr; }
+    .edition { font-size: 10px; max-width: 110px; }
+    .result-grid { grid-template-columns: repeat(3, 1fr); }
+    .result-card { padding: 11px; }
+    .result-number { font-size: 22px; }
+    .quiz-actions { align-items: stretch; flex-direction: column-reverse; }
+    .quiz-actions button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="topline">
+    <div class="brand"><div class="brand-mark">A</div><div class="brand-name">Анатомия · тренажёр</div></div>
+    <div class="edition">Сапин · Том I<br>Таблица 22</div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Опорно-двигательный аппарат</div>
+    <h1>Мышцы верхней конечности</h1>
+    <p class="intro">Проверь знание начала и прикрепления каждой мышцы. Сначала отвечаешь на один вопрос, видишь результат, затем переходишь ко второй части.</p>
+  </header>
+
+  <section class="panel setup" id="setup">
+    <div class="section-head">
+      <div><h2>Настройка тренировки</h2><p>Выбери область и количество вариантов ответа.</p></div>
+      <div class="count-pill" id="muscleCount">41 мышца в базе</div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label for="category">Категория мышц</label>
+        <select id="category">
+          <option value="shoulder">Мышцы плечевого пояса · 6</option>
+          <option value="arm">Мышцы плеча · 5</option>
+          <option value="forearm-front">Предплечье — передняя группа · 9</option>
+          <option value="forearm-back">Предплечье — задняя группа · 10</option>
+          <option value="hand">Мышцы кисти · 11</option>
+          <option value="all" selected>Вся верхняя конечность — полный рандом · 41</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="choiceCount">Варианты ответа</label>
+        <select id="choiceCount">
+          <option value="2" selected>50/50 · 2 варианта</option>
+          <option value="4">4 варианта</option>
+          <option value="6">6 вариантов</option>
+        </select>
+      </div>
+    </div>
+    <div class="mode-note">Порядок мышц и вариантов каждый раз перемешивается. Неправильные варианты берутся из списка начала и прикрепления всех мышц этой таблицы. На каждую мышцу — два отдельных вопроса.</div>
+    <section class="personal-stats" aria-label="Личная статистика">
+      <div class="personal-stats-head"><h3>ТВОЯ СТАТИСТИКА</h3><button class="quiet" id="clearStatsBtn" type="button">Сбросить</button></div>
+      <div class="personal-stats-grid">
+        <div class="personal-stat"><strong id="savedAttempts">0</strong><span>тренировок</span></div>
+        <div class="personal-stat"><strong id="savedAccuracy">—</strong><span>общая точность</span></div>
+        <div class="personal-stat"><strong id="savedAnswers">0</strong><span>ответов</span></div>
+      </div>
+      <p class="personal-stats-note" id="savedLastAttempt">Заверши первую тренировку — здесь появится история результатов. Данные хранятся только на этом устройстве.</p>
+    </section>
+    <div class="button-row"><button class="primary" id="startBtn">Начать тренировку <span aria-hidden="true">→</span></button></div>
+  </section>
+
+  <section class="panel quiz hidden" id="quiz" aria-live="polite">
+    <div class="quiz-top"><div class="round-label" id="roundLabel">Тренировка</div><div class="progress-text" id="progressText">1 / 82</div></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="stats">
+      <div class="stat">Верно <strong id="correctStat">0</strong></div>
+      <div class="stat">Ошибки <strong id="wrongStat">0</strong></div>
+      <div class="stat">Точность <strong id="accuracyStat">—</strong></div>
+    </div>
+    <div class="muscle-kicker" id="muscleKicker">Мышца 1</div>
+    <h2 class="muscle-title" id="muscleTitle">Дельтовидная мышца</h2>
+    <div class="muscle-group" id="muscleGroup">Мышцы плечевого пояса</div>
+    <div class="question-box">
+      <div class="question-label" id="questionLabel">Вопрос 1 · Начало</div>
+      <div class="question-text" id="questionText">Где начинается мышца?</div>
+      <div class="hint">Выбери один правильный вариант.</div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback hidden" id="feedback"></div>
+    <div class="quiz-actions">
+      <button class="quiet" id="exitBtn">← К настройкам</button>
+      <button class="primary hidden" id="nextBtn">К прикреплению →</button>
+    </div>
+  </section>
+
+  <section class="panel summary hidden" id="summary" aria-live="polite">
+    <div class="summary-mark">✓</div>
+    <h2 id="summaryTitle">Тренировка завершена</h2>
+    <p class="summary-sub" id="summarySub">Результаты тренировки.</p>
+    <div class="result-grid">
+      <div class="result-card"><div class="result-number" id="resultAccuracy">0%</div><div class="result-caption">Точность</div></div>
+      <div class="result-card"><div class="result-number" id="resultCorrect">0</div><div class="result-caption">Правильных ответов</div></div>
+      <div class="result-card"><div class="result-number" id="resultWrong">0</div><div class="result-caption">Ошибок</div></div>
+    </div>
+    <div id="mistakesWrap" class="hidden">
+      <div class="mistakes-title">Что стоит повторить</div>
+      <div class="mistake-list" id="mistakeList"></div>
+    </div>
+    <div class="button-row">
+      <button class="primary" id="retryBtn">Повторить тренировку</button>
+      <button class="secondary hidden" id="reviewBtn">Повторить ошибки</button>
+      <button class="quiet" id="summaryBackBtn">Изменить категорию</button>
+    </div>
+  </section>
+
+  <p class="source-note">Основа вопросов: Сапин М. Р. «Анатомия человека», том I, таблица 22, с. 297–300. Сохранены формулировки таблицы; сокращения и переносы строк нормализованы.</p>
+</main>
+
+<script>
+const muscles = [
+  {name:"Дельтовидная мышца", group:"Мышцы плечевого пояса", bucket:"shoulder", origin:"Акромиальный конец ключицы, акромион, ость лопатки", insertion:"Дельтовидная бугристость плечевой кости"},
+  {name:"Надостная мышца", group:"Мышцы плечевого пояса", bucket:"shoulder", origin:"Надостная ямка лопатки, надостная фасция", insertion:"Большой бугорок плечевой кости, капсула плечевого сустава"},
+  {name:"Подостная мышца", group:"Мышцы плечевого пояса", bucket:"shoulder", origin:"Подостная ямка лопатки, подостная фасция", insertion:"Большой бугорок плечевой кости"},
+  {name:"Малая круглая мышца", group:"Мышцы плечевого пояса", bucket:"shoulder", origin:"Латеральный край лопатки, подостная фасция", insertion:"Большой бугорок плечевой кости"},
+  {name:"Большая круглая мышца", group:"Мышцы плечевого пояса", bucket:"shoulder", origin:"Нижний угол лопатки, подостная фасция", insertion:"Гребень малого бугорка плечевой кости"},
+  {name:"Подлопаточная мышца", group:"Мышцы плечевого пояса", bucket:"shoulder", origin:"Реберная поверхность лопатки", insertion:"Малый бугорок плечевой кости"},
+
+  {name:"Клювовидно-плечевая мышца", group:"Мышцы плеча · передняя группа", bucket:"arm", origin:"Клювовидный отросток лопатки", insertion:"Плечевая кость ниже гребня малого бугорка"},
+  {name:"Двуглавая мышца плеча", group:"Мышцы плеча · передняя группа", bucket:"arm", origin:"Надсуставной бугорок лопатки (длинная головка), клювовидный отросток лопатки (короткая головка)", insertion:"Бугристость лучевой кости"},
+  {name:"Плечевая мышца", group:"Мышцы плеча · передняя группа", bucket:"arm", origin:"Плечевая кость дистальнее дельтовидной бугристости", insertion:"Бугристость локтевой кости"},
+  {name:"Трехглавая мышца плеча", group:"Мышцы плеча · задняя группа", bucket:"arm", origin:"Подсуставной бугорок лопатки (длинная головка), задняя поверхность тела плечевой кости (медиальная и латеральная головки)", insertion:"Локтевой отросток локтевой кости"},
+  {name:"Локтевая мышца", group:"Мышцы плеча · задняя группа", bucket:"arm", origin:"Латеральный надмыщелок плечевой кости", insertion:"Локтевой отросток, задняя поверхность локтевой кости"},
+
+  {name:"Плечелучевая мышца", group:"Предплечье · передняя группа · первый слой", bucket:"forearm-front", origin:"Латеральный надмыщелковый гребень плечевой кости, латеральная межмышечная перегородка плеча", insertion:"Лучевая кость над шиловидным отростком"},
+  {name:"Круглый пронатор", group:"Предплечье · передняя группа · первый слой", bucket:"forearm-front", origin:"Медиальный надмыщелок плечевой кости, венечный отросток локтевой кости", insertion:"Латеральная поверхность лучевой кости"},
+  {name:"Лучевой сгибатель запястья", group:"Предплечье · передняя группа · первый слой", bucket:"forearm-front", origin:"Медиальный надмыщелок плечевой кости, медиальная межмышечная перегородка плеча, фасция предплечья", insertion:"Ладонная поверхность основания II–III пястных костей"},
+  {name:"Длинная ладонная мышца", group:"Предплечье · передняя группа · первый слой", bucket:"forearm-front", origin:"Медиальный надмыщелок плечевой кости, медиальная межмышечная перегородка плеча", insertion:"Ладонный апоневроз"},
+  {name:"Локтевой сгибатель запястья", group:"Предплечье · передняя группа · первый слой", bucket:"forearm-front", origin:"Медиальный надмыщелок плечевой кости, медиальная межмышечная перегородка плеча, локтевой отросток локтевой кости, фасция предплечья", insertion:"Гороховидная и крючковидная кости, основание V пястной кости"},
+  {name:"Поверхностный сгибатель пальцев", group:"Предплечье · передняя группа · второй слой", bucket:"forearm-front", origin:"Медиальный надмыщелок плечевой кости, венечный отросток локтевой кости, передний край лучевой кости, фасция предплечья", insertion:"Ладонная поверхность средних фаланг II–V пальцев"},
+  {name:"Глубокий сгибатель пальцев", group:"Предплечье · передняя группа · третий слой", bucket:"forearm-front", origin:"Передняя поверхность локтевой кости, межкостная перепонка предплечья", insertion:"Дистальные фаланги II–V пальцев"},
+  {name:"Длинный сгибатель большого пальца кисти", group:"Предплечье · передняя группа · третий слой", bucket:"forearm-front", origin:"Передняя поверхность локтевой кости, межкостная перепонка предплечья", insertion:"Ладонная поверхность дистальной фаланги большого пальца"},
+  {name:"Квадратный пронатор", group:"Предплечье · передняя группа · четвертый слой", bucket:"forearm-front", origin:"Передний край и передняя медиальная поверхность локтевой кости", insertion:"Передняя поверхность лучевой кости (нижняя четверть)"},
+
+  {name:"Длинный лучевой разгибатель запястья", group:"Предплечье · задняя группа · поверхностный слой", bucket:"forearm-back", origin:"Латеральный надмыщелковый гребень плечевой кости, латеральная межмышечная перегородка плеча", insertion:"Тыльная поверхность основания II пястной кости"},
+  {name:"Короткий лучевой разгибатель запястья", group:"Предплечье · задняя группа · поверхностный слой", bucket:"forearm-back", origin:"Латеральный надмыщелок плечевой кости, фасция предплечья", insertion:"Тыльная поверхность основания III пястной кости"},
+  {name:"Разгибатель пальцев", group:"Предплечье · задняя группа · поверхностный слой", bucket:"forearm-back", origin:"Латеральный надмыщелок плечевой кости, фасция предплечья", insertion:"Тыльная поверхность средних и дистальных фаланг II–V пальцев"},
+  {name:"Разгибатель мизинца", group:"Предплечье · задняя группа · поверхностный слой", bucket:"forearm-back", origin:"Латеральный надмыщелок плечевой кости, фасция предплечья", insertion:"Тыльная поверхность средней и дистальной фаланг мизинца"},
+  {name:"Локтевой разгибатель запястья", group:"Предплечье · задняя группа · поверхностный слой", bucket:"forearm-back", origin:"Латеральный надмыщелок плечевой кости, фасция предплечья", insertion:"Тыльная поверхность основания V пястной кости"},
+  {name:"Супинатор", group:"Предплечье · задняя группа · глубокий слой", bucket:"forearm-back", origin:"Латеральный надмыщелок плечевой кости, локтевая кость", insertion:"Проксимальная треть латеральной поверхности лучевой кости"},
+  {name:"Длинная мышца, отводящая большой палец кисти", group:"Предплечье · задняя группа · глубокий слой", bucket:"forearm-back", origin:"Задняя поверхность локтевой и лучевой костей, межкостная перепонка предплечья", insertion:"Тыльная поверхность основания I пястной кости"},
+  {name:"Короткий разгибатель большого пальца кисти", group:"Предплечье · задняя группа · глубокий слой", bucket:"forearm-back", origin:"Задняя поверхность лучевой кости, межкостная перепонка предплечья", insertion:"Тыльная поверхность основания проксимальной фаланги большого пальца"},
+  {name:"Длинный разгибатель большого пальца кисти", group:"Предплечье · задняя группа · глубокий слой", bucket:"forearm-back", origin:"Задняя поверхность локтевой кости, межкостная перепонка предплечья", insertion:"Тыльная поверхность основания дистальной фаланги большого пальца"},
+  {name:"Разгибатель указательного пальца", group:"Предплечье · задняя группа · глубокий слой", bucket:"forearm-back", origin:"Задняя поверхность локтевой кости, межкостная перепонка предплечья", insertion:"Тыльная поверхность проксимальной фаланги указательного пальца"},
+
+  {name:"Короткая мышца, отводящая большой палец кисти", group:"Мышцы кисти · возвышение большого пальца", bucket:"hand", origin:"Ладьевидная кость, кость-трапеция, удерживатель сгибателей", insertion:"Латеральный край основания проксимальной фаланги большого пальца"},
+  {name:"Короткий сгибатель большого пальца кисти", group:"Мышцы кисти · возвышение большого пальца", bucket:"hand", origin:"Кость-трапеция, трапециевидная кость, удерживатель сгибателей, II пястная кость", insertion:"Передняя поверхность основания проксимальной фаланги большого пальца"},
+  {name:"Мышца, противопоставляющая большой палец кисти", group:"Мышцы кисти · возвышение большого пальца", bucket:"hand", origin:"Кость-трапеция, удерживатель сгибателей", insertion:"Латеральный край и передняя поверхность I пястной кости"},
+  {name:"Мышца, приводящая большой палец кисти", group:"Мышцы кисти · возвышение большого пальца", bucket:"hand", origin:"Головчатая кость, основание и передние поверхности II и III пястных костей", insertion:"Основание проксимальной фаланги большого пальца"},
+  {name:"Короткая ладонная мышца", group:"Мышцы кисти · возвышение мизинца", bucket:"hand", origin:"Удерживатель сгибателей", insertion:"Кожа медиального края кисти"},
+  {name:"Мышца, отводящая мизинец", group:"Мышцы кисти · возвышение мизинца", bucket:"hand", origin:"Удерживатель сгибателей, гороховидная кость", insertion:"Медиальный край основания проксимальной фаланги мизинца"},
+  {name:"Короткий сгибатель мизинца", group:"Мышцы кисти · возвышение мизинца", bucket:"hand", origin:"Крючок крючковидной кости, удерживатель сгибателей", insertion:"Ладонная поверхность проксимальной фаланги мизинца"},
+  {name:"Мышца, противопоставляющая мизинец", group:"Мышцы кисти · возвышение мизинца", bucket:"hand", origin:"Удерживатель сгибателей, крючок крючковидной кости", insertion:"Медиальный край и передняя поверхность V пястной кости"},
+  {name:"Червеобразные мышцы", group:"Мышцы кисти · средняя группа", bucket:"hand", origin:"Сухожилия глубокого сгибателя пальцев", insertion:"Тыльная поверхность проксимальных фаланг II–V пальцев"},
+  {name:"Ладонные межкостные мышцы", group:"Мышцы кисти · средняя группа", bucket:"hand", origin:"Медиальный край II, латеральный край IV и V пястных костей", insertion:"Тыльная поверхность проксимальных фаланг II, IV, V пальцев"},
+  {name:"Тыльные межкостные мышцы", group:"Мышцы кисти · средняя группа", bucket:"hand", origin:"Обращенные друг к другу стороны I–V пястных костей", insertion:"Тыльная поверхность проксимальных фаланг II, III, IV пальцев"}
+];
+
+const category = document.getElementById('category');
+const choiceCount = document.getElementById('choiceCount');
+const setup = document.getElementById('setup');
+const quiz = document.getElementById('quiz');
+const summary = document.getElementById('summary');
+let questions = [];
+let questionIndex = 0;
+let answerCount = 2;
+let answered = false;
+let correctTotal = 0;
+let wrongTotal = 0;
+let mistakes = [];
+let isReview = false;
+let lastSelection = 'all';
+let lastCount = 2;
+
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function labelForPhase(phase) { return phase === 'origin' ? 'Начало' : 'Прикрепление'; }
+function getPool(phase, correct) {
+  return [...new Set(muscles.map(m => m[phase]))].filter(value => value !== correct);
+}
+function makeOptions(question) {
+  const correct = question.muscle[question.phase];
+  const distractors = shuffle(getPool(question.phase, correct)).slice(0, answerCount - 1);
+  return shuffle([...distractors, correct]);
+}
+function show(section) {
+  setup.classList.toggle('hidden', section !== 'setup');
+  quiz.classList.toggle('hidden', section !== 'quiz');
+  summary.classList.toggle('hidden', section !== 'summary');
+}
+function startTraining(reviewQuestions = null) {
+  answerCount = Number(choiceCount.value);
+  lastCount = answerCount;
+  lastSelection = category.value;
+  isReview = Array.isArray(reviewQuestions);
+  let selected;
+  if (isReview) {
+    selected = reviewQuestions;
+  } else {
+    const set = category.value === 'all' ? [...muscles] : muscles.filter(m => m.bucket === category.value);
+    const ordered = shuffle(set);
+    selected = ordered.flatMap(m => [{muscle:m, phase:'origin'}, {muscle:m, phase:'insertion'}]);
+  }
+  questions = selected;
+  questionIndex = 0;
+  correctTotal = 0;
+  wrongTotal = 0;
+  mistakes = [];
+  answered = false;
+  document.getElementById('roundLabel').textContent = isReview ? 'Повтор ошибок' : 'Тренировка';
+  show('quiz');
+  renderQuestion();
+}
+function renderQuestion() {
+  const q = questions[questionIndex];
+  answered = false;
+  const phaseName = labelForPhase(q.phase);
+  document.getElementById('progressText').textContent = `${questionIndex + 1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width = `${(questionIndex / questions.length) * 100}%`;
+  document.getElementById('correctStat').textContent = correctTotal;
+  document.getElementById('wrongStat').textContent = wrongTotal;
+  document.getElementById('accuracyStat').textContent = questionIndex ? `${Math.round(correctTotal / questionIndex * 100)}%` : '—';
+  document.getElementById('muscleKicker').textContent = `Вопрос ${questionIndex + 1} · ${phaseName.toLowerCase()}`;
+  document.getElementById('muscleTitle').textContent = q.muscle.name;
+  document.getElementById('muscleGroup').textContent = q.muscle.group;
+  document.getElementById('questionLabel').textContent = `${phaseName} мышцы`;
+  document.getElementById('questionText').textContent = q.phase === 'origin' ? 'Где начинается эта мышца?' : 'К чему прикрепляется эта мышца?';
+  const options = document.getElementById('options');
+  options.replaceChildren();
+  makeOptions(q).forEach((value, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.type = 'button';
+    const letter = document.createElement('span');
+    letter.className = 'option-letter';
+    letter.textContent = String.fromCharCode(65 + index);
+    const text = document.createElement('span');
+    text.textContent = value;
+    btn.append(letter, text);
+    btn.addEventListener('click', () => chooseAnswer(btn, value, q));
+    options.append(btn);
+  });
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback hidden';
+  feedback.replaceChildren();
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.add('hidden');
+  nextBtn.textContent = questionIndex === questions.length - 1 ? 'Посмотреть результат →' : 'Дальше →';
+  nextBtn.textContent = q.phase === 'origin' ? 'Перейти к прикреплению →' : (questionIndex === questions.length - 1 ? 'Завершить тренировку →' : 'Следующая мышца →');
+}
+function chooseAnswer(button, selected, q) {
+  if (answered) return;
+  answered = true;
+  const correct = q.muscle[q.phase];
+  const isCorrect = selected === correct;
+  if (isCorrect) correctTotal++;
+  else {
+    wrongTotal++;
+    mistakes.push({question:q, selected});
+  }
+  document.querySelectorAll('.option').forEach(el => {
+    el.disabled = true;
+    const label = el.querySelector('span:last-child').textContent;
+    if (label === correct) el.classList.add('correct');
+    if (label === selected && !isCorrect) el.classList.add('incorrect');
+  });
+  const feedback = document.getElementById('feedback');
+  feedback.className = `feedback ${isCorrect ? 'good' : 'bad'}`;
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? 'Верно!' : 'Неверно';
+  const explanation = document.createElement('span');
+  explanation.textContent = isCorrect ? 'Правильный ответ. Переходи к следующему этапу.' : `Правильный ответ: ${correct}.`;
+  feedback.replaceChildren(heading, explanation);
+  document.getElementById('correctStat').textContent = correctTotal;
+  document.getElementById('wrongStat').textContent = wrongTotal;
+  document.getElementById('accuracyStat').textContent = `${Math.round(correctTotal / (questionIndex + 1) * 100)}%`;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function advance() {
+  if (!answered) return;
+  questionIndex++;
+  if (questionIndex >= questions.length) showSummary();
+  else renderQuestion();
+}
+function readSavedStats() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('anatomyUpperLimbStats') || 'null');
+    if (!parsed || typeof parsed !== 'object') return { attempts: 0, answers: 0, correct: 0, last: null };
+    return {
+      attempts: Number(parsed.attempts) || 0,
+      answers: Number(parsed.answers) || 0,
+      correct: Number(parsed.correct) || 0,
+      last: parsed.last && typeof parsed.last === 'object' ? parsed.last : null
+    };
+  } catch (_) {
+    return { attempts: 0, answers: 0, correct: 0, last: null };
+  }
+}
+function updateSavedStats() {
+  const stats = readSavedStats();
+  document.getElementById('savedAttempts').textContent = stats.attempts;
+  document.getElementById('savedAnswers').textContent = stats.answers;
+  document.getElementById('savedAccuracy').textContent = stats.answers ? `${Math.round(stats.correct / stats.answers * 100)}%` : '—';
+  const last = document.getElementById('savedLastAttempt');
+  if (stats.last) {
+    const date = new Date(stats.last.date);
+    const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ru-RU');
+    last.textContent = `Последняя тренировка${dateLabel ? ` · ${dateLabel}` : ''}: ${stats.last.accuracy}% (${stats.last.correct}/${stats.last.answers} правильных ответов).`;
+  } else {
+    last.textContent = 'Заверши первую тренировку — здесь появится история результатов. Данные хранятся только на этом устройстве.';
+  }
+}
+function saveCompletedTraining() {
+  const stats = readSavedStats();
+  const answers = questions.length;
+  const accuracy = answers ? Math.round(correctTotal / answers * 100) : 0;
+  const updated = {
+    attempts: stats.attempts + 1,
+    answers: stats.answers + answers,
+    correct: stats.correct + correctTotal,
+    last: { date: new Date().toISOString(), answers, correct: correctTotal, accuracy }
+  };
+  try {
+    localStorage.setItem('anatomyUpperLimbStats', JSON.stringify(updated));
+  } catch (error) {
+    console.warn('Не удалось сохранить статистику на этом устройстве:', error);
+  }
+  updateSavedStats();
+}
+function showSummary() {
+  saveCompletedTraining();
+  show('summary');
+  const total = questions.length;
+  const pct = total ? Math.round(correctTotal / total * 100) : 0;
+  document.getElementById('summaryTitle').textContent = isReview ? 'Повторение завершено' : 'Тренировка завершена';
+  document.getElementById('summarySub').textContent = isReview ? 'Ошибки из прошлой попытки проверены ещё раз.' : `Пройдено мышц: ${total / 2}. Для каждой отдельно проверены начало и прикрепление.`;
+  document.getElementById('resultAccuracy').textContent = `${pct}%`;
+  document.getElementById('resultCorrect').textContent = correctTotal;
+  document.getElementById('resultWrong').textContent = wrongTotal;
+  const wrap = document.getElementById('mistakesWrap');
+  const list = document.getElementById('mistakeList');
+  list.replaceChildren();
+  wrap.classList.toggle('hidden', mistakes.length === 0);
+  mistakes.forEach(item => {
+    const box = document.createElement('div');
+    box.className = 'mistake';
+    const title = document.createElement('strong');
+    title.textContent = `${item.question.muscle.name} · ${labelForPhase(item.question.phase).toLowerCase()}`;
+    const line1 = document.createElement('span');
+    line1.textContent = `Твой ответ: ${item.selected}`;
+    const line2 = document.createElement('span');
+    line2.textContent = `Правильно: ${item.question.muscle[item.question.phase]}`;
+    box.append(title, line1, document.createElement('br'), line2);
+    list.append(box);
+  });
+  document.getElementById('reviewBtn').classList.toggle('hidden', mistakes.length === 0);
+  document.getElementById('progressFill').style.width = '100%';
+}
+function backToSetup() { show('setup'); }
+
+document.getElementById('startBtn').addEventListener('click', () => startTraining());
+document.getElementById('nextBtn').addEventListener('click', advance);
+document.getElementById('exitBtn').addEventListener('click', backToSetup);
+document.getElementById('summaryBackBtn').addEventListener('click', backToSetup);
+document.getElementById('retryBtn').addEventListener('click', () => {
+  category.value = lastSelection;
+  choiceCount.value = String(lastCount);
+  startTraining();
+});
+document.getElementById('reviewBtn').addEventListener('click', () => {
+  const failed = mistakes.map(item => item.question);
+  startTraining(failed);
+});
+document.getElementById('clearStatsBtn').addEventListener('click', () => {
+  try { localStorage.removeItem('anatomyUpperLimbStats'); } catch (_) {}
+  updateSavedStats();
+});
+
+// Keep the displayed muscle count tied to the selected category.
+category.addEventListener('change', () => {
+  const selected = category.value === 'all' ? muscles : muscles.filter(m => m.bucket === category.value);
+  document.getElementById('muscleCount').textContent = `${selected.length} ${selected.length === 1 ? 'мышца' : 'мышц'} · ${selected.length * 2} вопросов`;
+});
+updateSavedStats();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+      console.warn('Не удалось подключить офлайн-режим:', error);
+    });
+  });
+}
+</script>
+</body>
+</html>
